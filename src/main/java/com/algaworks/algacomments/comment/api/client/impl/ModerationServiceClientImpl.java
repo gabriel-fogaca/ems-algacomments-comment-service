@@ -4,6 +4,7 @@ import com.algaworks.algacomments.comment.api.client.ModerationServiceClient;
 import com.algaworks.algacomments.comment.api.client.ModerationServiceClientBadGatewayException;
 import com.algaworks.algacomments.comment.api.model.ModerationOutput;
 import com.algaworks.algacomments.comment.api.model.ModerationInput;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestFactory;
@@ -18,11 +19,13 @@ public class ModerationServiceClientImpl implements ModerationServiceClient {
 
     private final RestClient restClient;
 
-    public ModerationServiceClientImpl(RestClient.Builder builder) {
-       this.restClient = builder.baseUrl("http://localhost:8080")
+    public ModerationServiceClientImpl(
+            RestClient.Builder builder,
+            @Value("${client.moderation-service.base-url}") String baseUrl) {
+       this.restClient = builder.baseUrl(baseUrl)
                             .requestFactory(generateClientHttpRequestFactory())
                             .defaultStatusHandler(HttpStatusCode::isError, (request, response) -> {
-                                throw new ModerationServiceClientBadGatewayException();
+                                throw new ModerationServiceClientBadGatewayException("O serviço de moderação retornou uma resposta inválida.");
                             })
                             .build();
     }
